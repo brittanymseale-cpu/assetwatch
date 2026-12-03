@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "assetwatch"
+version = "0.1.0"
+description = "Track IT assets, assignments, and software licenses"
+requires-python = ">=3.9"
+dependencies = ["click", "flask", "jinja2"]
+
+[project.scripts]
+assetwatch = "assetwatch.cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/assetwatch"]
