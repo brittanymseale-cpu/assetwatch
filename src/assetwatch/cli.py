@@ -4,6 +4,7 @@ from .assets import add_asset, list_assets, get_asset_by_tag, get_expiring_warra
 from .assignments import assign_asset, unassign_asset, get_current_assignment, get_assignment_history, get_assets_for_employee
 from .licenses import add_license, list_licenses, get_seats_used, assign_license, unassign_license, get_license_assignments
 from .db import init_db
+from .web import run_server
 
 
 DB_PATH = "assets.sqlite"
@@ -137,6 +138,16 @@ def unassign_license_cmd(license_id, employee_name):
     """Free up a license seat held by an employee."""
     unassign_license(DB_PATH, license_id, employee_name)
     click.echo(f"Unassigned license {license_id} from {employee_name}")
+
+
+
+
+@cli.command()
+@click.option("--port", default=5000, help="Port to run the web dashboard on.")
+def serve(port):
+    """Launch the web dashboard."""
+    click.echo(f"Starting AssetWatch dashboard at http://127.0.0.1:{port}")
+    run_server(port=port)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AssetWatch Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>AssetWatch</h1>
+        <p>IT asset, assignment, and license tracking</p>
+    </header>
+
+    <main>
+        {% if message %}
+        <div class="banner success">{{ message }}</div>
+        {% endif %}
+
+        <section class="card">
+            <h2>Assets</h2>
+            <table>
+                <tr><th>Tag</th><th>Type</th><th>Name</th><th>Status</th><th>Warranty</th><th>Action</th></tr>
+                {% for a in assets %}
+                <tr class="{{ a.status }}">
+                    <td>{{ a.asset_tag }}</td>
+                    <td>{{ a.asset_type }}</td>
+                    <td>{{ a.name }}</td>
+                    <td>{{ a.status }}</td>
+                    <td>{{ a.warranty_expiration or '—' }}</td>
+                    <td>
+                        {% if a.status == 'available' %}
+                        <form method="post" action="{{ url_for('assign_route') }}" class="inline-form">
+                            <input type="hidden" name="asset_tag" value="{{ a.asset_tag }}">
+                            <input type="text" name="employee_name" placeholder="Employee name" required>
+                            <button type="submit">Assign</button>
+                        </form>
+                        {% elif a.status == 'assigned' %}
+                        <form method="post" action="{{ url_for('unassign_route') }}" class="inline-form">
+                            <input type="hidden" name="asset_tag" value="{{ a.asset_tag }}">
+                            <button type="submit">Unassign</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
+
+        <section class="card">
+<h2>Add New Asset</h2>
+            <form method="post" action="{{ url_for('add_asset_route') }}">
+                <label>Asset Tag:</label>
+                <input type="text" name="asset_tag" placeholder="LAPTOP-003" required>
+                <label>Type:</label>
+                <input type="text" name="asset_type" placeholder="Laptop" required>
+                <label>Name:</label>
+                <input type="text" name="name" placeholder="Dell Latitude 5420" required>
+                <label>Serial Number:</label>
+                <input type="text" name="serial_number" placeholder="SN12345" required>
+                <label>Purchase Date:</label>
+                <input type="text" name="purchase_date" placeholder="YYYY-MM-DD" required>
+                <label>Warranty Expiration (optional):</label>
+                <input type="text" name="warranty_expiration" placeholder="YYYY-MM-DD">
+                <button type="submit">Add Asset</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Expiring Warranties</h2>
+            <form method="get" action="{{ url_for('expiring_route') }}">
+                <label>Within days:</label>
+                <input type="number" name="within_days" value="30">
+                <button type="submit">Check</button>
+            </form>
+
+            {% if expiring_assets is defined %}
+            <table>
+                <tr><th>Tag</th><th>Name</th><th>Expires</th></tr>
+                {% for a in expiring_assets %}
+                <tr class="dirty">
+                    <td>{{ a.asset_tag }}</td>
+                    <td>{{ a.name }}</td>
+                    <td>{{ a.warranty_expiration }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Software Licenses</h2>
+            <table>
+<tr><th>Name</th><th>Vendor</th><th>Seats Used</th><th>Expires</th></tr>
+                {% for lic in licenses %}
+                <tr class="{{ 'dirty' if lic.seats_used >= lic.total_seats else 'clean' }}">
+                    <td>{{ lic.name }}</td>
+                    <td>{{ lic.vendor }}</td>
+                    <td>{{ lic.seats_used }}/{{ lic.total_seats }}</td>
+                    <td>{{ lic.expiration_date or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <h3>Add License</h3>
+            <form method="post" action="{{ url_for('add_license_route') }}">
+                <label>Name:</label>
+                <input type="text" name="name" placeholder="Microsoft 365 E3" required>
+                <label>Vendor:</label>
+                <input type="text" name="vendor" placeholder="Microsoft" required>
+                <label>Total Seats:</label>
+                <input type="number" name="total_seats" required>
+                <label>Expiration (optional):</label>
+                <input type="text" name="expiration" placeholder="YYYY-MM-DD">
+                <button type="submit">Add License</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
